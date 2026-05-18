@@ -1,0 +1,1119 @@
+{
+  "name": "tg_calendar_workflow_AUTH",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tg-calendar",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -720,
+        -192
+      ],
+      "id": "01b5964b-ed0c-458c-919b-a21ff0936424",
+      "name": "Webhook",
+      "webhookId": "={{ $env.N8N_WEBHOOK_ID }}"
+    },
+    {
+      "parameters": {
+        "jsCode": "const secret = $input.first().json.headers['x-telegram-bot-api-secret-token'];\nconst expected = $env.TELEGRAM_WEBHOOK_SECRET || $env.rdfd_webhook;\nif (!expected || secret !== expected) {\n  throw new Error('Unauthorized');\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        -192
+      ],
+      "id": "01fc1482-d9bc-4c60-8d48-b7b29dd9eef4",
+      "name": "Auth: webhook secret"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2e1c4b91-6ab4-4961-aaef-b2e8371f4b28"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8b8b98a5-8607-4231-84b4-e8657cbc6b3f",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/date",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "658002cb-20f4-4ac5-b7f3-2126b20779d3",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/book",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        -208
+      ],
+      "id": "3af8f109-96e1-49d5-84ae-992ab9a6bc61",
+      "name": "Команда (/start|/date|/book)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json.text;\nconst parts = text.split(\" \");\n\nconst date = parts[1];\nconst time = parts[2];\n\nconst slot_time = `${date} ${time}:00`;\n\nreturn [{\n  json: {\n    chat_id: $input.first().json.chat_id,\n    slot_time\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        64
+      ],
+      "id": "4942f461-c600-4e48-bd34-45d1a383c886",
+      "name": "Парсинг /book"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\n\nconst chat_id =\n  body.callback_query?.message?.chat?.id ||\n  body.message?.chat?.id ||\n  body.my_chat_member?.chat?.id ||\n  null;\n\nconst text =\n  body.callback_query?.data ||\n  body.message?.text ||\n  body.my_chat_member?.new_chat_member?.status || \"\"; // можно взять статус как текст\n\nreturn [{\n  json: { chat_id, text }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -192
+      ],
+      "id": "627d0f40-4845-4b26-afb2-d4eba2d2f0ef",
+      "name": "Парсинг Telegram update"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GOOGLE_SHEETS_DOCUMENT_ID}}",
+          "mode": "list",
+          "cachedResultName": "Слоты",
+          "cachedResultUrl": "={{$env.GOOGLE_SHEETS_DOCUMENT_URL}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_GID || 'gid=0' }}",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "={{$env.GOOGLE_SHEETS_SHEET_URL}}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -480
+      ],
+      "id": "43501630-20fe-473d-b0bb-edfe5b47767c",
+      "name": "Sheets: все слоты (/start)",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleApi": {
+          "id": "={{$env.N8N_GOOGLE_API_CRED_ID}}",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const sheetItems = $('Sheets: все слоты (/start)').all();\n\nconst dates = [...new Set(sheetItems.map(i => i.json.Date))];\n\nconst buttons = dates.map(date => [{\n  text: date,\n  callback_data: `/date ${date}`\n}]);\n\nreturn [{\n  json: {\n    chat_id: $('Команда (/start|/date|/book)').first().json.chat_id,\n    text: \"Выбери дату:\",\n    reply_markup: {\n      inline_keyboard: buttons\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -480
+      ],
+      "id": "930daad9-a539-4e5e-864f-9f8e4dd5e876",
+      "name": "Кнопки дат (черновик)",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "bookings",
+          "mode": "list",
+          "cachedResultName": "bookings"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        -480
+      ],
+      "id": "b97fbb96-f9ef-4975-b906-fc9acd1496c7",
+      "name": "БД: брони (/start)",
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "={{$env.N8N_POSTGRES_CRED_ID}}",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. данные\nconst sheetItems = $('Sheets: все слоты (/start)').all();\nconst bookedItems = $('БД: брони (/start)').all();\n\n// 2. занятые слоты → YYYY-MM-DD_HH:mm (UTC)\nconst bookedSet = new Set(\n  bookedItems.map(i => {\n    const iso = new Date(i.json.slot_time).toISOString();\n    return iso.slice(0,16).replace('T','_'); // 2026-05-12_11:30\n  })\n);\n\n// 3. фильтр\nconst availableSlots = sheetItems.filter(i => {\n  const key = `${i.json.Date}_${i.json.time}`;\n  return !bookedSet.has(key);\n});\n\n// 4. уникальные даты\nconst dates = [...new Set(availableSlots.map(i => i.json.Date))];\n\n// 5. кнопки\nconst buttons = dates.map(date => [{\n  text: date,\n  callback_data: `/date ${date}`\n}]);\n\n// 6. ответ\nreturn [{\n  json: {\n    chat_id: $('Команда (/start|/date|/book)').first().json.chat_id,\n    text: \"Выбери дату:\",\n    reply_markup: {\n      inline_keyboard: buttons\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -480
+      ],
+      "id": "49b0e986-5333-4824-9fa3-5cda63ad90fb",
+      "name": "Кнопки: свободные даты"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN || $env.rdfd }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "reply_markup",
+              "value": "={{ JSON.stringify($json.reply_markup) }}"
+            }
+          ]
+        },
+        "options": {
+          "proxy": "={{ $env.http_proxy || $env.KWORK_HTTP_PROXY || '' }}"
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1248,
+        -480
+      ],
+      "id": "142e4a1c-39bc-4e30-81d9-4dfac40389b3",
+      "name": "Telegram: sendMessage (/start)",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "error_logs",
+          "mode": "list",
+          "cachedResultName": "error_logs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created_at": "={{ $now }}",
+            "workflow": "tg_calendar",
+            "node": "Telegram: sendMessage (/start)",
+            "chat_id": "={{ $('Команда (/start|/date|/book)').item.json.chat_id }}",
+            "error_message": "={{ $json.error?.message || $json.message || JSON.stringify($json) }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1600,
+        -480
+      ],
+      "id": "f55b43c8-70b5-41f9-8d9d-89379a4de1b5",
+      "name": "БД: лог ошибки TG",
+      "credentials": {
+        "postgres": {
+          "id": "={{$env.N8N_POSTGRES_CRED_ID}}",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GOOGLE_SHEETS_DOCUMENT_ID}}",
+          "mode": "list",
+          "cachedResultName": "Слоты",
+          "cachedResultUrl": "={{$env.GOOGLE_SHEETS_DOCUMENT_URL}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_GID || 'gid=0' }}",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "={{$env.GOOGLE_SHEETS_SHEET_URL}}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -192
+      ],
+      "id": "89a49711-d045-4dc8-83a9-6101eb681e52",
+      "name": "Sheets: слоты (/date)",
+      "credentials": {
+        "googleApi": {
+          "id": "={{$env.N8N_GOOGLE_API_CRED_ID}}",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "bookings",
+          "mode": "list",
+          "cachedResultName": "bookings"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        464,
+        -192
+      ],
+      "id": "1a4042db-638e-4f80-972e-71e86bce6af3",
+      "name": "БД: брони (/date)",
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "={{$env.N8N_POSTGRES_CRED_ID}}",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sheetItems = $('Sheets: слоты (/date)').all();\nconst bookedItems = $('БД: брони (/date)').all();\n\nconst bookedSet = new Set(\n  bookedItems.map(i => i.json.slot_time)\n);\n\nconst fullText = $('Команда (/start|/date|/book)').first().json.text;\nconst selectedDate = fullText.split(\" \")[1];\n\nconst available = sheetItems\n  .filter(i => i.json.Date === selectedDate)\n  .filter(i => {\n    const full = `${i.json.Date} ${i.json.time}:00`;\n    return !bookedSet.has(full);\n  });\n\n// 💥 ДЕЛАЕМ КНОПКИ\nconst buttons = available.map(item => [{\n  text: item.json.time,\n  callback_data: `/book ${item.json.Date} ${item.json.time}`\n}]);\n\n// 💥 ВОЗВРАЩАЕМ ПРАВИЛЬНЫЙ ФОРМАТ\nreturn [{\n  json: {\n    chat_id: $('Команда (/start|/date|/book)').first().json.chat_id,\n    text: `Слоты на ${selectedDate}:`,\n    reply_markup: {\n      inline_keyboard: buttons\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        -192
+      ],
+      "id": "4adcf0b1-8b50-4cfe-9fef-6414e2c787ae",
+      "name": "Кнопки: слоты на дату"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN || $env.rdfd }}/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "reply_markup",
+              "value": "={{ JSON.stringify($json.reply_markup) }}"
+            }
+          ]
+        },
+        "options": {
+          "proxy": "={{ $env.http_proxy || $env.KWORK_HTTP_PROXY || '' }}"
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1040,
+        -192
+      ],
+      "id": "c476f338-5abb-43e0-907e-cd0a18a3d67b",
+      "name": "Telegram: sendMessage (/date)"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "bookings",
+          "mode": "list",
+          "cachedResultName": "bookings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "slot_time": "={{ $json.slot_time }}",
+            "user_id": "={{ $json.chat_id }}",
+            "status": "success",
+            "created_at": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "slot_time",
+              "displayName": "slot_time",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        448,
+        208
+      ],
+      "id": "4073ecf9-1e0c-43ef-9dcf-c48c94ab5b4e",
+      "name": "БД: создать бронь",
+      "executeOnce": false,
+      "credentials": {
+        "postgres": {
+          "id": "={{$env.N8N_POSTGRES_CRED_ID}}",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN || $env.rdfd }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $('Команда (/start|/date|/book)').item.json.chat_id }},\n  \"text\": \"❌ Этот слот уже занят\"\n}",
+        "options": {
+          "proxy": "={{ $env.http_proxy || $env.KWORK_HTTP_PROXY || '' }}"
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        848,
+        384
+      ],
+      "id": "cd3c0329-a04b-40ef-8950-8504c308009c",
+      "name": "Telegram: слот занят",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN || $env.rdfd }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $('Команда (/start|/date|/book)').item.json.chat_id }},\n  \"text\": \"✅ Вы успешно записаны! \"\n}",
+        "options": {
+          "proxy": "={{ $env.http_proxy || $env.KWORK_HTTP_PROXY || '' }}"
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        848,
+        96
+      ],
+      "id": "7247acc2-cc0f-4a77-bc05-ca5898ae182f",
+      "name": "Telegram: успех записи",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{$env.GOOGLE_SHEETS_DOCUMENT_ID}}",
+          "mode": "list",
+          "cachedResultName": "Слоты",
+          "cachedResultUrl": "={{$env.GOOGLE_SHEETS_DOCUMENT_URL}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_GID || 'gid=0' }}",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "={{$env.GOOGLE_SHEETS_SHEET_URL}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "System": "={{ $('БД: создать бронь').item.json.slot_time.split('T')[0] + '_' + $('БД: создать бронь').item.json.slot_time.split('T')[1].slice(0,5) }}",
+            "Date": "={{ $('БД: создать бронь').item.json.slot_time.split('T')[0] }}",
+            "time": "={{ $('БД: создать бронь').item.json.slot_time.split('T')[1].slice(0,5) }}",
+            "status": "BRONED"
+          },
+          "matchingColumns": [
+            "System"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "System",
+              "displayName": "System",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1200,
+        160
+      ],
+      "id": "25733581-7515-4e9b-98dc-6bb318567f14",
+      "name": "Sheets: отметить BRONED",
+      "credentials": {
+        "googleApi": {
+          "id": "={{$env.N8N_GOOGLE_API_CRED_ID}}",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "error_logs",
+          "mode": "list",
+          "cachedResultName": "error_logs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created_at": "={{ $now }}",
+            "workflow": "tg_calendar",
+            "node": "БД: создать бронь",
+            "chat_id": "={{ $('Команда (/start|/date|/book)').item.json.chat_id }}",
+            "error_message": "Error. Already exists."
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1184,
+        384
+      ],
+      "id": "d2c232c1-1f90-4d39-adbc-70eb3a4c5520",
+      "name": "БД: лог дубликат брони",
+      "credentials": {
+        "postgres": {
+          "id": "={{$env.N8N_POSTGRES_CRED_ID}}",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "={{$env.GOOGLE_CALENDAR_ID}}",
+          "mode": "list",
+          "cachedResultName": "={{$env.GOOGLE_CALENDAR_ID}}"
+        },
+        "start": "={{ DateTime.fromFormat($json.Date + ' ' + $json.time, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Moscow' }).toISO() }}",
+        "end": "={{ DateTime.fromFormat($json.Date + ' ' + $json.time, 'yyyy-MM-dd HH:mm', { zone: 'Europe/Moscow' }).plus({ hours: 1 }).toISO() }}",
+        "additionalFields": {
+          "summary": "={{ $('Telegram: успех записи').item.json.result.from.first_name || 'Бронь слота' }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1408,
+        160
+      ],
+      "id": "868fbc73-0937-4536-ae40-f41a7f78c0ea",
+      "name": "Calendar: событие",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "={{$env.N8N_GOOGLE_CALENDAR_CRED_ID}}",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Env\n\n**Telegram:** TELEGRAM_BOT_TOKEN (или rdfd), TELEGRAM_WEBHOOK_SECRET (или rdfd_webhook)\n\n**Google:** GOOGLE_SHEETS_*, GOOGLE_CALENDAR_ID, N8N_GOOGLE_*_CRED_ID\n\n**Postgres:** N8N_POSTGRES_CRED_ID\n\nПример: tg-calendar.env.example",
+        "height": 260,
+        "width": 400,
+        "color": 4
+      },
+      "id": "env-doc-sticky-tg-calendar-001",
+      "name": "Env: переменные",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -400
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Auth: webhook secret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth: webhook secret": {
+      "main": [
+        [
+          {
+            "node": "Парсинг Telegram update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Команда (/start|/date|/book)": {
+      "main": [
+        [
+          {
+            "node": "Sheets: все слоты (/start)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets: слоты (/date)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Парсинг /book",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Парсинг Telegram update": {
+      "main": [
+        [
+          {
+            "node": "Команда (/start|/date|/book)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: все слоты (/start)": {
+      "main": [
+        [
+          {
+            "node": "Кнопки дат (черновик)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Кнопки дат (черновик)": {
+      "main": [
+        [
+          {
+            "node": "БД: брони (/start)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: брони (/start)": {
+      "main": [
+        [
+          {
+            "node": "Кнопки: свободные даты",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Кнопки: свободные даты": {
+      "main": [
+        [
+          {
+            "node": "Telegram: sendMessage (/start)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: sendMessage (/start)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "БД: лог ошибки TG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: слоты (/date)": {
+      "main": [
+        [
+          {
+            "node": "БД: брони (/date)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: брони (/date)": {
+      "main": [
+        [
+          {
+            "node": "Кнопки: слоты на дату",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Кнопки: слоты на дату": {
+      "main": [
+        [
+          {
+            "node": "Telegram: sendMessage (/date)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Парсинг /book": {
+      "main": [
+        [
+          {
+            "node": "БД: создать бронь",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: создать бронь": {
+      "main": [
+        [
+          {
+            "node": "Telegram: успех записи",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: слот занят",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: успех записи": {
+      "main": [
+        [
+          {
+            "node": "Sheets: отметить BRONED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: отметить BRONED": {
+      "main": [
+        [
+          {
+            "node": "Calendar: событие",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: слот занят": {
+      "main": [
+        [
+          {
+            "node": "БД: лог дубликат брони",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1392cfdc-af7f-4784-9d64-7d64d38e6ffa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1580a8eae457a8970e61b175b96c46cedd7ca8f77e2a584d37d98431aa60d161"
+  },
+  "id": "CGvDpTvXJE6n65vr",
+  "tags": []
+}

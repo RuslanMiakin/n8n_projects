@@ -1,0 +1,1889 @@
+{
+  "name": "parser_news_workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{ $env.NEWS_RSS_PLANET_AI || \"https://planet-ai.net/rss.xml\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        -176
+      ],
+      "id": "0dc978e5-6374-44e4-ba56-97c20a720921",
+      "name": "RSS: Planet AI"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8086c9d6-1620-4e22-87fe-4ff70bf13958",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "1bfc1bf6-270a-4e12-98b2-3633d1ac6984",
+              "name": "description",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "12351e3b-7f29-4a13-ad3e-9098b7cf553b",
+              "name": "external_id",
+              "value": "={{ $json.guid }}{{ $json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "ea55310a-22ef-4ef6-9d6c-d01889cec9f1",
+              "name": "author",
+              "value": "={{ $json.author }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        -240
+      ],
+      "id": "11c16a3b-d172-4625-b0bb-96cf87f26204",
+      "name": "Нормализация: Planet AI"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "external_id": "={{ $json.external_id }}",
+            "author": "={{ $json.author }}",
+            "raw_text": "={{ $json.description }}",
+            "status": "created",
+            "created_at": "={{ $now }}",
+            "updated_at": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_text",
+              "displayName": "raw_text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_text",
+              "displayName": "processed_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        32,
+        -368
+      ],
+      "id": "fef34d23-5ccd-4640-93aa-1852e1728b73",
+      "name": "БД: вставка (Planet AI)",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -496,
+        224
+      ],
+      "id": "748af5c3-45be-4e77-87c1-2b3bd42411b3",
+      "name": "БД: к обработке LLM",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bb2584ca-8e40-4b7e-97fb-6edc215b6bd4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "FINAL",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "27e839c7-9ba0-4087-86a3-f4425c032357",
+              "leftValue": "={{ $json.raw_text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -288,
+        224
+      ],
+      "id": "9c425793-5ef8-4663-983d-e36349869911",
+      "name": "Не FINAL и есть текст"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — Руслан, AI-программист. Сделай пост для Telegram канала:\n- кратко, живо\n- текст на русском\n- добавь эмодзи\n- сделать текст корректным если чего то не хватает\n\nНовость:\nexternal_id: {{ $json.external_id }}\nTitle: {{ $json.title }}\nText: {{ $json.raw_text }}\n\nВыводи строго в JSON, например (external_id просто копируй из данных):\n[\n  {\"external_id\":\"id\", \"title\": \"Заголовок 1\", \"text\": \"Основной текст 1\"},\n  {\"external_id\":\"id\", \"title\": \"Заголовок 2\", \"text\": \"Основной текст 2\"}\n]",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        80,
+        0
+      ],
+      "id": "2d4303a6-ecce-48ee-baf4-aac7347d855f",
+      "name": "LLM: пост для TG"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        352
+      ],
+      "id": "4c98bc0d-73f5-43fb-969c-4cc5c2b002cc",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "cg3vAt95Vx102pFB",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "external_id": "={{ $json.external_id }}",
+            "processed_text": "={{\"<b>\" + $json[\"title\"] + \"</b>\\n\\n\" + $json[\"text\"]}}",
+            "status": "model_text_success",
+            "updated_at": "={{ $now }}",
+            "title": "={{ $json.title }}"
+          },
+          "matchingColumns": [
+            "external_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_text",
+              "displayName": "raw_text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "processed_text",
+              "displayName": "processed_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        704,
+        144
+      ],
+      "id": "d1724d7f-d080-4566-8fd4-d2ef237510a0",
+      "name": "БД: текст обработан",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  // Парсим JSON, который внутри text\n  const parsedArray = JSON.parse(item.json.text);\n  \n  // Если нужно, можно распаковать массив объектов, например, оставляем первый объект\n  const firstObj = parsedArray[0];\n\n  return {\n    json: {\n      external_id: firstObj.external_id,\n      title: firstObj.title,\n      text: firstObj.text\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        144
+      ],
+      "id": "fa7b842a-9706-4e94-9e2b-4c65235642c0",
+      "name": "Парсинг ответа LLM"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "25c50b4f-5ba8-4c94-ac1b-b40c3bee919f",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "model_text_success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "1ab36cba-8bf1-4733-a799-378cfe59b92b",
+              "leftValue": "={{ $json.image_url }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        976,
+        16
+      ],
+      "id": "f9bc344c-a498-4f1e-90db-6f4331824b99",
+      "name": "Нужна картинка"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-image-2-2026-04-21",
+          "mode": "list",
+          "cachedResultName": "GPT-IMAGE-2-2026-04-21"
+        },
+        "prompt": "=Создай мем в стиле современных IT: шутка про программирование, AI, ML или большие модели (LLM), \nяркий, юмористический, cartoon / digital art. \nСделай изображение 1024x1024. \nНовость для контекста:\nTitle: {{$json[\"title\"]}}\nText: {{$json[\"processed_text\"]}}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1264,
+        -160
+      ],
+      "id": "b0ed4de0-865c-45cc-94ba-d1f2a1bc62fa",
+      "name": "OpenAI: мем-картинка",
+      "credentials": {
+        "openAiApi": {
+          "id": "cg3vAt95Vx102pFB",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL.replace(/\\/$/, '') + '/storage/v1/object/' + ($env.SUPABASE_STORAGE_BUCKET || 'news_images') + '/' + $json.bytes + '.' + $json.fileExtension }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({ Authorization: 'Bearer ' + $env.SUPABASE_SERVICE_KEY, apikey: $env.SUPABASE_SERVICE_KEY, 'Content-Type': 'image/png' }) }}",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "proxy": "={{ $env.KWORK_HTTP_PROXY || $env.http_proxy || \"\" }}"
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1520,
+        -112
+      ],
+      "id": "57752f5a-892d-4f9e-b02b-1a90123d8184",
+      "name": "Supabase: загрузить картинку"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "external_id": "={{ $('Нужна картинка').item.json.external_id }}",
+            "image_url": "={{ $env.SUPABASE_URL.replace(/\\/$/, '') + '/storage/v1/object/public/' + $json.Key }}",
+            "updated_at": "={{ $now }}",
+            "status": "model_image_created"
+          },
+          "matchingColumns": [
+            "external_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_text",
+              "displayName": "raw_text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "processed_text",
+              "displayName": "processed_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1776,
+        -144
+      ],
+      "id": "baf013b9-b82c-484b-a2dc-a0df0ac5e616",
+      "name": "БД: URL картинки",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -528,
+        656
+      ],
+      "id": "e894a993-477b-415b-b4b5-9489a584cc8d",
+      "name": "БД: к отправке в TG",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "78289b78-8305-45f8-984e-f890e005402f",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "FINAL",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "944158d6-987f-48fb-b779-bbbc7ebd0851",
+              "leftValue": "={{ $json.processed_text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9cb961eb-d4a2-4fa6-a5bd-8a00f287bf2e",
+              "leftValue": "={{ $json.image_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        592
+      ],
+      "id": "50c167da-b51a-4cef-aadf-298fdb32a02b",
+      "name": "Готово к публикации"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendPhoto",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\"Content-Type\": \"application/json\"}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $env.NEWS_TELEGRAM_CHAT_ID || $env.TELEGRAM_CHAT_ID }}"
+            },
+            {
+              "name": "photo",
+              "value": "={{$json[\"image_url\"]}}"
+            },
+            {
+              "name": "caption",
+              "value": "={{$json[\"processed_text\"]}}"
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {
+          "proxy": "={{ $env.KWORK_HTTP_PROXY || $env.http_proxy || \"\" }}"
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        592
+      ],
+      "id": "815118eb-e2f9-4b93-bcf1-4a009acab7ef",
+      "name": "Telegram: sendPhoto",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.NEWS_RSS_INFOQ || \"https://feed.infoq.com/\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        -448
+      ],
+      "id": "67e3e477-4df5-44ce-bf29-1cbb2cdc574e",
+      "name": "RSS: InfoQ"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "097bf971-3d46-4da0-9c05-800d4e885658",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "7aad6c18-fb3c-4ce4-b90b-fd42a8b3f0f0",
+              "name": "description",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            },
+            {
+              "id": "e2647c94-326b-4d75-9ddc-a428807d639f",
+              "name": "external_id",
+              "value": "={{ $json.guid }}{{ $json.isoDate }}",
+              "type": "string"
+            },
+            {
+              "id": "68ba8819-900b-4d1f-8939-2b2f9a1c5b2f",
+              "name": "author",
+              "value": "={{ $json.creator }}",
+              "type": "string"
+            },
+            {
+              "id": "e834b3bb-833a-4668-8b43-22dd0ffba881",
+              "name": "image",
+              "value": "={{$json[\"content\"].match(/<img[^>]+src=\"([^\">]+)\"/)?.[1]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -512
+      ],
+      "id": "11e41992-11a8-40d0-a38e-783fe0fbe7d3",
+      "name": "Нормализация: InfoQ"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "external_id": "={{ $json.external_id }}",
+            "title": "={{ $json.title }}",
+            "raw_text": "={{ $json.description }}",
+            "created_at": "={{ $now }}",
+            "updated_at": "={{ $now }}",
+            "author": "={{ $json.author }}",
+            "image_url": "={{ $json.image }}",
+            "source": "={{ $env.NEWS_RSS_INFOQ || 'https://feed.infoq.com/' }}",
+            "status": "created_img_true"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_text",
+              "displayName": "raw_text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_text",
+              "displayName": "processed_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        768,
+        -608
+      ],
+      "id": "5db3970e-ac76-4d69-ad94-24598172aed5",
+      "name": "БД: вставка (InfoQ)",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "updated_at": "={{ $now }}",
+            "status": "FINAL",
+            "external_id": "={{ $('Готово к публикации').item.json.external_id }}"
+          },
+          "matchingColumns": [
+            "external_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_text",
+              "displayName": "raw_text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "processed_text",
+              "displayName": "processed_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        400,
+        576
+      ],
+      "id": "37ff3d7e-6241-4a88-942e-6f62da1aec62",
+      "name": "БД: статус FINAL",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.NEWS_RSS_VERGE || \"https://www.theverge.com/rss/index.xml\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        -688
+      ],
+      "id": "22e2a799-e632-4b7d-b1ce-2d32e07d3e01",
+      "name": "RSS: The Verge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfedeb3a-f638-4ad5-8bed-558bf020badc",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "1a3968d1-e107-447b-aa7a-90dd3ec94fd9",
+              "name": "external_id",
+              "value": "={{ $json.id }}{{ $json.isoDate }}",
+              "type": "string"
+            },
+            {
+              "id": "2bbc9a57-5ab0-4b78-bc45-23f00a7f179c",
+              "name": "description",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            },
+            {
+              "id": "ce13e23e-5688-4459-ad53-5f7faa1d7d1e",
+              "name": "author",
+              "value": "={{ $json.author }}",
+              "type": "string"
+            },
+            {
+              "id": "278ee7e4-fc8f-49b0-84f0-44b050b15dc2",
+              "name": "image",
+              "value": "={{$json[\"content\"].match(/<img[^>]+src=\"([^\">]+)\"/)?.[1]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1264,
+        -752
+      ],
+      "id": "9e46ace1-afc9-4904-b1fb-bc2f550b40fd",
+      "name": "Нормализация: Verge"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "news_items",
+          "mode": "list",
+          "cachedResultName": "news_items"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "raw_text": "={{ $json.description }}",
+            "author": "={{ $json.author }}",
+            "external_id": "={{ $json.external_id }}",
+            "title": "={{ $json.title }}",
+            "image_url": "={{ $json.image }}",
+            "source": "={{ $env.NEWS_RSS_VERGE || 'https://www.theverge.com/rss/index.xml' }}",
+            "status": "created_img_true"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_text",
+              "displayName": "raw_text",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_text",
+              "displayName": "processed_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1504,
+        -816
+      ],
+      "id": "6e2a3ebf-fd47-451d-ba04-f0d676b71a5c",
+      "name": "БД: вставка (Verge)",
+      "credentials": {
+        "postgres": {
+          "id": "y1bQt2IyTmWX3fiL",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 50
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -752,
+        -48
+      ],
+      "id": "aa13d594-e9d2-4055-89ae-2d4dbe15e8ea",
+      "name": "50 минут"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -752,
+        224
+      ],
+      "id": "33e598b8-61fd-4abb-8927-8de80b6d25b5",
+      "name": "3 часа"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -752,
+        512
+      ],
+      "id": "b07d7d57-2604-4d32-afd1-53ccc678d969",
+      "name": "5 минут"
+    },
+    {
+      "parameters": {
+        "content": "Собираем новости\n",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "fed6d1f9-8b6d-4c71-b847-52136c7b3bb1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Подготавливаем",
+        "height": 80,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        240
+      ],
+      "typeVersion": 1,
+      "id": "96f76ea9-7f88-4fb4-8198-26e567133c3c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Пушим в тг",
+        "height": 80,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        528
+      ],
+      "typeVersion": 1,
+      "id": "16f393cf-daf4-4df9-b243-5829231ffcf0",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Env (n8n Environment)\n\n**RSS:** NEWS_RSS_PLANET_AI, NEWS_RSS_INFOQ, NEWS_RSS_VERGE\n\n**Supabase:** SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_STORAGE_BUCKET\n\n**Telegram:** TELEGRAM_BOT_TOKEN, NEWS_TELEGRAM_CHAT_ID\n\nOpenAI / Postgres — credentials в UI n8n.\nПример: parser-news.env.example",
+        "height": 280,
+        "width": 420,
+        "color": 4
+      },
+      "id": "env-doc-sticky-parser-news-001",
+      "name": "Env: переменные",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1100,
+        -200
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "RSS: Planet AI": {
+      "main": [
+        [
+          {
+            "node": "Нормализация: Planet AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нормализация: Planet AI": {
+      "main": [
+        [
+          {
+            "node": "БД: вставка (Planet AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: к обработке LLM": {
+      "main": [
+        [
+          {
+            "node": "Не FINAL и есть текст",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Не FINAL и есть текст": {
+      "main": [
+        [
+          {
+            "node": "LLM: пост для TG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM: пост для TG",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: пост для TG": {
+      "main": [
+        [
+          {
+            "node": "Парсинг ответа LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Парсинг ответа LLM": {
+      "main": [
+        [
+          {
+            "node": "БД: текст обработан",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: текст обработан": {
+      "main": [
+        [
+          {
+            "node": "Нужна картинка",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нужна картинка": {
+      "main": [
+        [
+          {
+            "node": "OpenAI: мем-картинка",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI: мем-картинка": {
+      "main": [
+        [
+          {
+            "node": "Supabase: загрузить картинку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase: загрузить картинку": {
+      "main": [
+        [
+          {
+            "node": "БД: URL картинки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: к отправке в TG": {
+      "main": [
+        [
+          {
+            "node": "Готово к публикации",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Готово к публикации": {
+      "main": [
+        [
+          {
+            "node": "Telegram: sendPhoto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: вставка (Planet AI)": {
+      "main": [
+        [
+          {
+            "node": "RSS: InfoQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS: InfoQ": {
+      "main": [
+        [
+          {
+            "node": "Нормализация: InfoQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нормализация: InfoQ": {
+      "main": [
+        [
+          {
+            "node": "БД: вставка (InfoQ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: sendPhoto": {
+      "main": [
+        [
+          {
+            "node": "БД: статус FINAL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "БД: вставка (InfoQ)": {
+      "main": [
+        [
+          {
+            "node": "RSS: The Verge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS: The Verge": {
+      "main": [
+        [
+          {
+            "node": "Нормализация: Verge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нормализация: Verge": {
+      "main": [
+        [
+          {
+            "node": "БД: вставка (Verge)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "50 минут": {
+      "main": [
+        [
+          {
+            "node": "RSS: Planet AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 часа": {
+      "main": [
+        [
+          {
+            "node": "БД: к обработке LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 минут": {
+      "main": [
+        [
+          {
+            "node": "БД: к отправке в TG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5062e999-cda5-4f62-ad1a-22b3f8324df0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e86031176cfe9a88f88f44bde096ceb7907f35c666f90110c7a78cbc81a225a"
+  },
+  "id": "LvLqDwSPsHeR4Xlr",
+  "tags": []
+}
